@@ -43,12 +43,20 @@
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
   if (!('serviceWorker' in navigator)) return;
   const first = !navigator.serviceWorker.controller;
+  // A new version has taken over: show it at once, or as soon as the battle on screen is left.
+  let moved = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (first || moved) return; moved = true;
+    const go = () => { if (document.getElementById('horn')) setTimeout(go, 1500); else location.reload(); }; go();
+  });
   navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then((reg) => {
     // iPhones keep Home Screen apps open for days, so look for a new version on every return too.
     const look = () => { if (!document.hidden && navigator.onLine) reg.update().catch(() => {}); };
     look(); document.addEventListener('visibilitychange', look);
     return navigator.serviceWorker.ready;
   }).then(() => {
+    const tunes = ['hearth', 'wander', 'village', 'inn'].map((n) => 'music/' + n + '.mp3');
+    caches.open('shieldshore-music-1').then(async (c) => { for (const f of tunes) if (!(await c.match(f))) await c.add(f); }).catch(() => {});
     if (first && navigator.standalone === true) { say('Saved. You can now play offline'); setTimeout(() => { note.hidden = true; }, 4000); }
   }).catch(() => {});
 })();

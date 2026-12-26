@@ -1,13 +1,12 @@
 // Keeps the whole game on the phone. VERSION changes with every build, so a new release is fetched
 // in the background and used the next time the game is opened.
-const CACHE = 'shieldshore-923e71c61e53';
+const CACHE = 'shieldshore-1f6a4ea2429a';
 const FILES = ['./', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 // Kept apart, so that a new release does not fetch the same tunes again. Change the number when a tune changes.
-const MUSIC = 'shieldshore-music-1', TUNES = ['music/hearth.mp3', 'music/wander.mp3', 'music/village.mp3', 'music/inn.mp3'];
-// A tune that will not download must not stop the game from being saved.
-const tunes = () => caches.open(MUSIC).then((c) => Promise.all(TUNES.map((f) => c.match(f).then((hit) => hit || c.add(f)).catch(() => {}))));
+// The page fetches the tunes itself (tools/pwa.mjs): waiting for them here held up every update by several megabytes.
+const MUSIC = 'shieldshore-music-1';
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: 'reload' })))).then(tunes).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', (e) => {
   // Other sites share this address, so only our own old copies are removed.
