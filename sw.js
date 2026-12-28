@@ -1,6 +1,6 @@
 // Keeps the whole game on the phone. VERSION changes with every build, so a new release is fetched
 // in the background and used the next time the game is opened.
-const CACHE = 'shieldshore-91a42493d6fc';
+const CACHE = 'shieldshore-52c98665da7e';
 const FILES = ['./', 'privacy.html', 'support.html', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 // Kept apart, so that a new release does not fetch the same tunes again. Change the number when a tune changes.
 // The page fetches the tunes itself (tools/pwa.mjs): waiting for them here held up every update by several megabytes.
