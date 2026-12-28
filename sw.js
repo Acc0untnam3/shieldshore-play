@@ -1,7 +1,7 @@
 // Keeps the whole game on the phone. VERSION changes with every build, so a new release is fetched
 // in the background and used the next time the game is opened.
-const CACHE = 'shieldshore-fc51e48c3162';
-const FILES = ['./', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
+const CACHE = 'shieldshore-22eea5816764';
+const FILES = ['./', 'privacy.html', 'support.html', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 // Kept apart, so that a new release does not fetch the same tunes again. Change the number when a tune changes.
 // The page fetches the tunes itself (tools/pwa.mjs): waiting for them here held up every update by several megabytes.
 const MUSIC = 'shieldshore-music-1';
@@ -14,6 +14,7 @@ self.addEventListener('activate', (e) => {
 });
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET' || !e.request.url.startsWith(self.registration.scope)) return;
-  const key = e.request.mode === 'navigate' ? './' : e.request;
+  // Every address opens the game, apart from the two pages of text.
+  const key = e.request.mode === 'navigate' && !/\/(privacy|support)(\.html)?$/.test(new URL(e.request.url).pathname) ? './' : e.request;
   e.respondWith(caches.open(CACHE).then((c) => c.match(key, { ignoreSearch: true })).then((hit) => hit || caches.open(MUSIC).then((c) => c.match(key))).then((hit) => hit || fetch(e.request)));
 });
